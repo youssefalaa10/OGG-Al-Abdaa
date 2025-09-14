@@ -71,11 +71,9 @@ const Contact: React.FC = () => {
 
     if (!data.message.trim()) {
       validationErrors.message = "تفاصيل المشروع مطلوبة";
-    } else if (data.message.trim().length < 6) {
-      validationErrors.message = "التفاصيل يجب أن تكون 6 أحرف على الأقل";
+    } else if (data.message.trim().length < 3) {
+      validationErrors.message = "التفاصيل يجب أن تكون 3 أحرف على الأقل";
     }
-
-   
 
     return validationErrors;
   };
@@ -90,14 +88,20 @@ const Contact: React.FC = () => {
 
     setIsSubmitting(true);
     try {
+      const requestData = {
+        clientName: formData.name,
+        clientEmail: formData.email,
+        message: formData.message,
+        phone: formData.phone,
+        service: formData.service,
+      };
+
+      console.log("Sending data:", requestData);
+
       const response = await fetch("/api/contactus", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          clientName: formData.name,
-          clientEmail: formData.email,
-          message: formData.message,
-        }),
+        body: JSON.stringify(requestData),
       });
 
       if (!response.ok) {

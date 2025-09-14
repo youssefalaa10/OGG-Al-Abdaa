@@ -2,11 +2,15 @@ import nodemailer from "nodemailer";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
-  const { clientName, clientEmail, message } = await request.json();
-
   try {
+    const body = await request.json();
+    console.log("Received data:", body);
+
+    const { clientName, clientEmail, message, phone, service } = body;
+
     // Validate input
-    if (!clientName || !clientEmail || !message) {
+    if (!clientName?.trim() || !clientEmail?.trim() || !message?.trim()) {
+      console.log("Validation failed:", { clientName, clientEmail, message });
       return NextResponse.json(
         { error: "All fields are required." },
         { status: 400 }
@@ -21,6 +25,16 @@ export async function POST(request: NextRequest) {
           <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
             <p style="margin: 10px 0;"><strong>الاسم:</strong> ${clientName}</p>
             <p style="margin: 10px 0;"><strong>البريد الإلكتروني:</strong> ${clientEmail}</p>
+            ${
+              phone
+                ? `<p style="margin: 10px 0;"><strong>رقم الهاتف:</strong> ${phone}</p>`
+                : ""
+            }
+            ${
+              service
+                ? `<p style="margin: 10px 0;"><strong>الخدمة المطلوبة:</strong> ${service}</p>`
+                : ""
+            }
           </div>
           <div style="background-color: #e9ecef; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
             <h3 style="color: #495057; margin-bottom: 15px;">الرسالة:</h3>
@@ -59,7 +73,7 @@ export async function POST(request: NextRequest) {
       { status: 200 }
     );
   } catch (err) {
-    console.error("Error sending mail:", err);
+    console.error("Error in contact API:", err);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }
