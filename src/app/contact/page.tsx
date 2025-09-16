@@ -101,49 +101,48 @@ const Contact: React.FC = () => {
   // --------------------
   // Form submit handler
   // --------------------
- const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setServerError(null);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setServerError(null);
 
-  const validationErrors = validate(formData);
-  setErrors(validationErrors);
-  if (Object.keys(validationErrors).length > 0) return;
+    const validationErrors = validate(formData);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
 
-  setIsSubmitting(true);
-  try {
-    const requestData = {
-      name: formData.name,
-      email: formData.email,
-      message: formData.message,
-      phone: formData.phone,
-      service: formData.service,
-    };
+    setIsSubmitting(true);
+    try {
+      const requestData = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        message: formData.message.trim(),
+        ...(formData.phone.trim() && { phone: formData.phone.trim() }),
+        ...(formData.service.trim() && { service: formData.service.trim() }),
+      };
 
-    console.log("Sending data:", requestData);
+      console.log("Sending data:", requestData);
 
-    const response = await fetch("/api/contactus", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(requestData),
-    });
+      const response = await fetch("/api/contactus", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestData),
+      });
 
-    if (!response.ok) {
-      const data = await response.json().catch(() => null);
-      const msg = data?.error || "حدث خطأ غير متوقع. حاول مرة أخرى.";
-      setServerError(msg);
-      return;
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        const msg = data?.error || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+        setServerError(msg);
+        return;
+      }
+
+      setIsSubmitted(true);
+      setFormData({ name: "", email: "", phone: "", service: "", message: "" });
+      setTimeout(() => setIsSubmitted(false), 3000);
+    } catch (error) {
+      setServerError("تعذر الاتصال بالخادم. تحقق من اتصالك.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setIsSubmitted(true);
-    setFormData({ name: "", email: "", phone: "", service: "", message: "" });
-    setTimeout(() => setIsSubmitted(false), 3000);
-  } catch (error) {
-    setServerError("تعذر الاتصال بالخادم. تحقق من اتصالك.");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
-
+  };
 
   // --------------------
   // Static content

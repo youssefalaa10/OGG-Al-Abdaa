@@ -9,15 +9,17 @@ import "react-toastify/dist/ReactToastify.css";
 const ContactUs = () => {
   // Form state
   const [formData, setFormData] = useState({
-    clientName: "",
-    clientEmail: "",
+    name: "",
+    email: "",
+    service: "",
     message: "",
   });
 
   // Form errors
   const [errors, setErrors] = useState({
-    clientName: "",
-    clientEmail: "",
+    name: "",
+    email: "",
+    service: "",
     message: "",
   });
 
@@ -37,7 +39,9 @@ const ContactUs = () => {
 
   // Handle input change
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     const { id, value } = e.target;
     setFormData((prev) => ({
@@ -48,23 +52,23 @@ const ContactUs = () => {
 
   // Basic validation
   const validate = () => {
-    const newErrors = { clientName: "", clientEmail: "", message: "" };
+    const newErrors = { name: "", email: "", service: "", message: "" };
     let isValid = true;
 
-    if (!formData.clientName) {
-      newErrors.clientName = "Name is required.";
+    if (!formData.name?.trim()) {
+      newErrors.name = "Name is required.";
       isValid = false;
     }
 
-    if (!formData.clientEmail) {
-      newErrors.clientEmail = "Email is required.";
+    if (!formData.email?.trim()) {
+      newErrors.email = "Email is required.";
       isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(formData.clientEmail)) {
-      newErrors.clientEmail = "Please enter a valid email.";
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email.";
       isValid = false;
     }
 
-    if (!formData.message) {
+    if (!formData.message?.trim()) {
       newErrors.message = "Message is required.";
       isValid = false;
     }
@@ -85,17 +89,31 @@ const ContactUs = () => {
     setLoading(true);
 
     try {
+      const requestData = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        message: formData.message.trim(),
+        ...(formData.service.trim() && { service: formData.service.trim() }),
+      };
+
+      console.log("ContactUs component sending:", requestData);
+
       // Adjust the URL if needed (relative vs. absolute).
-      await axios.post("/api/contactus", formData);
+      await axios.post("/api/contactus", requestData, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
 
       toast.success("Your message has been sent successfully!");
-      setFormData({ clientName: "", clientEmail: "", message: "" });
+      setFormData({ name: "", email: "", service: "", message: "" });
       setSuccess(true);
     } catch (error) {
+      console.error("ContactUs error:", error);
       if (axios.isAxiosError(error)) {
         const errorMessage =
           error.response?.data?.error ||
-          "Error sending message. Please try again.";
+          `Error sending message. Status: ${error.response?.status}`;
         toast.error(errorMessage);
       } else {
         toast.error("An unexpected error occurred. Please try again.");
@@ -131,44 +149,72 @@ const ContactUs = () => {
             {/* Name */}
             <div className="w-full md:w-1/2">
               <label
-                htmlFor="clientName"
+                htmlFor="name"
                 className="text-sm font-semibold text-titleColor mb-4"
               >
                 Name
               </label>
               <input
                 type="text"
-                id="clientName"
-                value={formData.clientName}
+                id="name"
+                value={formData.name}
                 onChange={handleChange}
                 placeholder="Your name"
                 className="w-full px-4 py-2 rounded-lg bg-customDark text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-yellowColor"
               />
-              {errors.clientName && (
-                <p className="text-red-500 text-xs">{errors.clientName}</p>
+              {errors.name && (
+                <p className="text-red-500 text-xs">{errors.name}</p>
               )}
             </div>
 
             {/* Email */}
             <div className="w-full md:w-1/2">
               <label
-                htmlFor="clientEmail"
+                htmlFor="email"
                 className="text-sm font-semibold text-titleColor mb-4"
               >
                 Email
               </label>
               <input
                 type="email"
-                id="clientEmail"
-                value={formData.clientEmail}
+                id="email"
+                value={formData.email}
                 onChange={handleChange}
                 placeholder="example@gmail.com"
                 className="w-full px-4 py-2 rounded-lg bg-customDark text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-yellowColor"
               />
-              {errors.clientEmail && (
-                <p className="text-red-500 text-xs">{errors.clientEmail}</p>
+              {errors.email && (
+                <p className="text-red-500 text-xs">{errors.email}</p>
               )}
             </div>
+          </div>
+
+          {/* Service */}
+          <div className="w-full">
+            <label
+              htmlFor="service"
+              className="text-sm font-semibold text-titleColor mb-4"
+            >
+              Service (Optional)
+            </label>
+            <select
+              id="service"
+              value={formData.service}
+              onChange={handleChange}
+              className="w-full px-4 py-2 rounded-lg bg-customDark text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-yellowColor"
+            >
+              <option value="">Select a service</option>
+              <option value="Web Development">Web Development</option>
+              <option value="Mobile Apps">Mobile Apps</option>
+              <option value="Enterprise Systems">Enterprise Systems</option>
+              <option value="Digital Marketing">Digital Marketing</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+              <option value="Technical Consulting">Technical Consulting</option>
+              <option value="Other">Other</option>
+            </select>
+            {errors.service && (
+              <p className="text-red-500 text-xs">{errors.service}</p>
+            )}
           </div>
 
           {/* Message */}

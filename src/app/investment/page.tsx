@@ -69,14 +69,14 @@ const InvestmentLicense: React.FC = () => {
     name: "",
     phone: "",
     email: "",
-    businessType: "",
+    service: "",
     message: "",
   });
   const [errors, setErrors] = useState({
     name: "",
     phone: "",
     email: "",
-    businessType: "",
+    service: "",
     message: "",
   });
   const [loading, setLoading] = useState(false);
@@ -108,7 +108,7 @@ const InvestmentLicense: React.FC = () => {
       name: "",
       phone: "",
       email: "",
-      businessType: "",
+      service: "",
       message: "",
     };
     let isValid = true;
@@ -116,15 +116,22 @@ const InvestmentLicense: React.FC = () => {
       newErrors.name = "الاسم مطلوب";
       isValid = false;
     }
-    if (!formData.phone) {
-      newErrors.phone = "رقم الهاتف مطلوب";
+    if (!formData.email) {
+      newErrors.email = "البريد الإلكتروني مطلوب";
       isValid = false;
-    } else if (!/^\+?\d{9,15}$/.test(formData.phone.replace(/\s/g, ""))) {
-      newErrors.phone = "يرجى إدخال رقم هاتف صحيح";
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "يرجى إدخال بريد إلكتروني صحيح";
       isValid = false;
     }
-    if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "يرجى إدخال بريد إلكتروني صحيح";
+    if (!formData.message) {
+      newErrors.message = "الرسالة مطلوبة";
+      isValid = false;
+    }
+    if (
+      formData.phone &&
+      !/^\+?\d{9,15}$/.test(formData.phone.replace(/\s/g, ""))
+    ) {
+      newErrors.phone = "يرجى إدخال رقم هاتف صحيح";
       isValid = false;
     }
     setErrors(newErrors);
@@ -137,19 +144,27 @@ const InvestmentLicense: React.FC = () => {
     if (!validate()) return;
     setLoading(true);
     try {
-      await axios.post("/api/contactus", {
-        clientName: formData.name,
-        clientEmail: formData.email,
-        clientPhone: formData.phone,
-        businessType: formData.businessType,
-        message: formData.message,
+      const requestData = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        message: formData.message.trim(),
+        ...(formData.phone.trim() && { phone: formData.phone.trim() }),
+        ...(formData.service.trim() && { service: formData.service.trim() }),
+      };
+
+      console.log("Investment form sending:", requestData);
+
+      await axios.post("/api/contactus", requestData, {
+        headers: {
+          "Content-Type": "application/json",
+        },
       });
       toast.success("تم إرسال طلبك بنجاح!");
       setFormData({
         name: "",
         phone: "",
         email: "",
-        businessType: "",
+        service: "",
         message: "",
       });
       setSuccess(true);
@@ -1267,8 +1282,8 @@ const InvestmentLicense: React.FC = () => {
                     نوع النشاط التجاري
                   </label>
                   <select
-                    name="businessType"
-                    value={formData.businessType}
+                    name="service"
+                    value={formData.service}
                     onChange={handleInputChange}
                     className="w-full px-8 py-5 border-4 border-gray-300 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-gray-900 duration-300 text-xltext-gray-900"
                   >
@@ -1307,7 +1322,6 @@ const InvestmentLicense: React.FC = () => {
           </motion.div>
         </div>
       )}
-
     </div>
   );
 };
