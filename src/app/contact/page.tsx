@@ -16,13 +16,28 @@ import {
   CheckCircle,
 } from "lucide-react";
 
+// --------------------
+// Type definitions
+// --------------------
+interface FormData {
+  name: string;
+  email: string;
+  phone: string;
+  service: string;
+  message: string;
+}
+
 const Contact: React.FC = () => {
+  // For scroll animations
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,
   });
 
-  const [formData, setFormData] = useState({
+  // --------------------
+  // State
+  // --------------------
+  const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
     phone: "",
@@ -35,6 +50,9 @@ const Contact: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
+  // --------------------
+  // Input change handler
+  // --------------------
   const handleInputChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -45,16 +63,18 @@ const Contact: React.FC = () => {
       ...formData,
       [name]: value,
     });
+    // Remove error for the field being edited
     setErrors((prev) => {
       const next = { ...prev };
-      // Remove error for the field being edited
-      // so the user gets immediate feedback
       delete next[name];
       return next;
     });
   };
 
-  const validate = (data: typeof formData) => {
+  // --------------------
+  // Validation
+  // --------------------
+  const validate = (data: FormData) => {
     const validationErrors: { [key: string]: string } = {};
 
     if (!data.name.trim()) {
@@ -78,49 +98,56 @@ const Contact: React.FC = () => {
     return validationErrors;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setServerError(null);
+  // --------------------
+  // Form submit handler
+  // --------------------
+ const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setServerError(null);
 
-    const validationErrors = validate(formData);
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+  const validationErrors = validate(formData);
+  setErrors(validationErrors);
+  if (Object.keys(validationErrors).length > 0) return;
 
-    setIsSubmitting(true);
-    try {
-      const requestData = {
-        clientName: formData.name,
-        clientEmail: formData.email,
-        message: formData.message,
-        phone: formData.phone,
-        service: formData.service,
-      };
+  setIsSubmitting(true);
+  try {
+    const requestData = {
+      name: formData.name,
+      email: formData.email,
+      message: formData.message,
+      phone: formData.phone,
+      service: formData.service,
+    };
 
-      console.log("Sending data:", requestData);
+    console.log("Sending data:", requestData);
 
-      const response = await fetch("/api/contactus", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestData),
-      });
+    const response = await fetch("/api/contactus", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(requestData),
+    });
 
-      if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        const msg = data?.error || "حدث خطأ غير متوقع. حاول مرة أخرى.";
-        setServerError(msg);
-        return;
-      }
-
-      setIsSubmitted(true);
-      setFormData({ name: "", email: "", phone: "", service: "", message: "" });
-      setTimeout(() => setIsSubmitted(false), 3000);
-    } catch (error) {
-      setServerError("تعذر الاتصال بالخادم. تحقق من اتصالك.");
-    } finally {
-      setIsSubmitting(false);
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      const msg = data?.error || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+      setServerError(msg);
+      return;
     }
-  };
 
+    setIsSubmitted(true);
+    setFormData({ name: "", email: "", phone: "", service: "", message: "" });
+    setTimeout(() => setIsSubmitted(false), 3000);
+  } catch (error) {
+    setServerError("تعذر الاتصال بالخادم. تحقق من اتصالك.");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+
+  // --------------------
+  // Static content
+  // --------------------
   const contactInfo = [
     {
       icon: Mail,
@@ -169,6 +196,9 @@ const Contact: React.FC = () => {
     { icon: Instagram, link: "#", color: "hover:text-pink-500" },
   ];
 
+  // --------------------
+  // Render
+  // --------------------
   return (
     <div className="pt-20">
       {/* Hero Section */}
@@ -318,17 +348,10 @@ const Contact: React.FC = () => {
                           name="phone"
                           value={formData.phone}
                           onChange={handleInputChange}
-                          className={`w-full px-4 py-3 border ${
-                            errors.phone ? "border-red-500" : "border-gray-300"
-                          } rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-300 text-gray-900 placeholder-gray-500`}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-300 text-gray-900 placeholder-gray-500"
                           placeholder="+966 5X XXX XXXX"
                           dir="ltr"
                         />
-                        {errors.phone && (
-                          <p className="mt-2 text-sm text-red-600">
-                            {errors.phone}
-                          </p>
-                        )}
                       </div>
 
                       <div>
@@ -408,12 +431,10 @@ const Contact: React.FC = () => {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="space-y-8"
             >
-              {/* Contact Info Cards */}
               <div className="bg-white rounded-3xl shadow-xl p-8">
                 <h3 className="text-2xl font-bold text-gray-900 mb-8">
                   معلومات التواصل
                 </h3>
-
                 <div className="space-y-6">
                   {contactInfo.map((info, index) => (
                     <motion.a
@@ -448,7 +469,6 @@ const Contact: React.FC = () => {
                 </div>
               </div>
 
-              {/* Map */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -466,7 +486,6 @@ const Contact: React.FC = () => {
                 </div>
               </motion.div>
 
-              {/* Social Links */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -497,58 +516,6 @@ const Contact: React.FC = () => {
                 </div>
               </motion.div>
             </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="section-padding bg-gray-50">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              الأسئلة الشائعة
-            </h2>
-            <p className="text-xl text-gray-600">
-              إجابات على أكثر الأسئلة شيوعاً حول خدماتنا
-            </p>
-          </motion.div>
-
-          <div className="space-y-6">
-            {[
-              {
-                question: "كم يستغرق تطوير موقع إلكتروني؟",
-                answer:
-                  "يعتمد ذلك على تعقيد المشروع، لكن عادة ما يستغرق من 2-8 أسابيع للمواقع العادية.",
-              },
-              {
-                question: "هل تقدمون خدمات الصيانة والدعم؟",
-                answer:
-                  "نعم، نقدم خدمات صيانة ودعم فني مستمر لجميع مشاريعنا على مدار الساعة.",
-              },
-              {
-                question: "ما هي تكلفة تطوير تطبيق جوال؟",
-                answer:
-                  "تختلف التكلفة حسب المتطلبات والميزات. نقدم عروض أسعار مخصصة لكل مشروع.",
-              },
-            ].map((faq, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="bg-white rounded-2xl shadow-lg p-6"
-              >
-                <h4 className="text-lg font-semibold text-gray-900 mb-3">
-                  {faq.question}
-                </h4>
-                <p className="text-gray-600">{faq.answer}</p>
-              </motion.div>
-            ))}
           </div>
         </div>
       </section>

@@ -1,16 +1,25 @@
 import nodemailer from "nodemailer";
 import { NextRequest, NextResponse } from "next/server";
 
+// Define request body type with UPPERCASE keys
+interface ContactFormRequest {
+  name: string;
+  email: string;
+  phone?: string;
+  service?: string;
+  message: string;
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body: ContactFormRequest = await request.json();
     console.log("Received data:", body);
 
-    const { clientName, clientEmail, message, phone, service } = body;
+    const { name, email, phone, service, message } = body;
 
     // Validate input
-    if (!clientName?.trim() || !clientEmail?.trim() || !message?.trim()) {
-      console.log("Validation failed:", { clientName, clientEmail, message });
+    if (!name?.trim() || !email?.trim() || !message?.trim()) {
+      console.log("Validation failed:", { name, email, message });
       return NextResponse.json(
         { error: "All fields are required." },
         { status: 400 }
@@ -23,18 +32,10 @@ export async function POST(request: NextRequest) {
         <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
           <h1 style="color: #333; text-align: center; margin-bottom: 30px;">رسالة جديدة من موقع أوج الإبداع</h1>
           <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-            <p style="margin: 10px 0;"><strong>الاسم:</strong> ${clientName}</p>
-            <p style="margin: 10px 0;"><strong>البريد الإلكتروني:</strong> ${clientEmail}</p>
-            ${
-              phone
-                ? `<p style="margin: 10px 0;"><strong>رقم الهاتف:</strong> ${phone}</p>`
-                : ""
-            }
-            ${
-              service
-                ? `<p style="margin: 10px 0;"><strong>الخدمة المطلوبة:</strong> ${service}</p>`
-                : ""
-            }
+            <p style="margin: 10px 0;"><strong>الاسم:</strong> ${name}</p>
+            <p style="margin: 10px 0;"><strong>البريد الإلكتروني:</strong> ${email}</p>
+            ${phone ? `<p style="margin: 10px 0;"><strong>رقم الهاتف:</strong> ${phone}</p>` : ""}
+            ${service ? `<p style="margin: 10px 0;"><strong>الخدمة المطلوبة:</strong> ${service}</p>` : ""}
           </div>
           <div style="background-color: #e9ecef; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
             <h3 style="color: #495057; margin-bottom: 15px;">الرسالة:</h3>
@@ -51,15 +52,15 @@ export async function POST(request: NextRequest) {
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: process.env.EMAIL_USER, //connector
+        user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
     });
 
-    // Email options
+    // email options
     const mailOptions = {
       from: "OGG Team <noreply@oogtech.com.sa>",
-      to: [process.env.COMPANY_EMAIL1].join(","), // Join email addresses into a comma-separated string
+      to: [process.env.COMPANY_EMAIL1].join(","),
       subject: "رسالة جديدة من موقع أوج الإبداع",
       html: htmlContent,
     };
@@ -67,9 +68,8 @@ export async function POST(request: NextRequest) {
     // Send the email
     await transporter.sendMail(mailOptions);
 
-    // Return success response
     return NextResponse.json(
-      { message: "Email sent successfully." },
+      { message: "email sent successfully." },
       { status: 200 }
     );
   } catch (err) {
