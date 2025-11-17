@@ -84,6 +84,7 @@ const Footer: React.FC = () => {
                   width={180}
                   height={64}
                   className="object-contain rounded-xl"
+                  style={{ width: "auto", height: "auto" }}
                 />
               </div>
 

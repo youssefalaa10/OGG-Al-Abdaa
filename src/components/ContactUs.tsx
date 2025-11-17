@@ -99,10 +99,11 @@ const ContactUs = () => {
       console.log("ContactUs component sending:", requestData);
 
       // Adjust the URL if needed (relative vs. absolute).
-      await axios.post("/api/contactus", requestData, {
+      await axios.post("/api/contactus", {
         headers: {
           "Content-Type": "application/json",
         },
+        body: JSON.stringify(requestData),
       });
 
       toast.success("Your message has been sent successfully!");

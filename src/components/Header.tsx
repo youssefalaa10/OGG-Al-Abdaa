@@ -91,6 +91,7 @@ const Header: React.FC = () => {
                   width={98}
                   height={80}
                   className="object-contain rounded-xl"
+                  style={{ width: "auto", height: "auto" }}
                 />
               </Link>
             </motion.div>
@@ -182,6 +183,7 @@ const Header: React.FC = () => {
                     width={32}
                     height={32}
                     className="object-contain rounded-lg"
+                    style={{ width: "auto", height: "auto" }}
                   />
                   <div>
                     <h2 className="text-lg font-bold text-gray-900">OGG</h2>

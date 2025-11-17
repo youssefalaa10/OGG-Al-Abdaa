@@ -6,7 +6,6 @@ import {
   ExternalLink,
   Github,
   Eye,
-  Filter,
   Code,
   Smartphone,
   Globe,

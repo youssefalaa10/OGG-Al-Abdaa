@@ -15,30 +15,17 @@ import {
   Users,
   Smartphone,
   Building,
-  Globe,
   Award,
   MessageCircle,
-  Phone,
-  Mail,
-  MapPin,
-  Zap,
   Target,
   TrendingUp,
   FileText,
-  Calendar,
   X,
-  Play,
   Sparkles,
   Crown,
   Gem,
   Rocket,
   Briefcase,
-  ChevronDown,
-  Layers,
-  PieChart,
-  BarChart3,
-  LineChart,
-  Activity,
   Hexagon,
   Triangle,
   Square,
@@ -59,10 +46,10 @@ const InvestmentLicense: React.FC = () => {
     triggerOnce: true,
     threshold: 0.2,
   });
-  const [pricingRef, pricingInView] = useInView({
-    triggerOnce: true,
-    threshold: 0.2,
-  });
+  // const [pricingRef, pricingInView] = useInView({
+  //   triggerOnce: true,
+  //   threshold: 0.2,
+  // });
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -152,7 +139,7 @@ const InvestmentLicense: React.FC = () => {
         ...(formData.service.trim() && { service: formData.service.trim() }),
       };
 
-      console.log("Investment form sending:", requestData);
+      console.log("Investment form sending:", formData);
 
       await axios.post("/api/contactus", requestData, {
         headers: {
@@ -1051,7 +1038,7 @@ const InvestmentLicense: React.FC = () => {
 
                   {/* Content */}
                   <p className="text-gray-600 mb-8 lg:mb-10 leading-relaxed italic font-bold text-lg lg:text-xl xl:text-2xl">
-                    "{testimonial.content}"
+                    {testimonial.content}
                   </p>
 
                   {/* Author - Ultra Premium Design */}

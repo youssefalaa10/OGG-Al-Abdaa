@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "شركة أوج الإبداع لتقنية المعلومات - شركة رائدة في مجال التقنية بالمملكة العربية السعودية، نقدم حلول رقمية متطورة للأفراد والشركات",
   icons: {
     icon: [
- 
+      { url: "/favicon.ico", sizes: "any" },
       { url: "/logo.png", sizes: "32x32", type: "image/png" },
       { url: "/logo.png", sizes: "16x16", type: "image/png" },
     ],
