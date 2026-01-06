@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import Image from "next/image";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -31,7 +32,6 @@ import {
   Square,
   Circle,
 } from "lucide-react";
-import ContactUs from "@/components/ContactUs";
 
 const InvestmentLicense: React.FC = () => {
   const [heroRef, heroInView] = useInView({
@@ -137,6 +137,7 @@ const InvestmentLicense: React.FC = () => {
         message: formData.message.trim(),
         ...(formData.phone.trim() && { phone: formData.phone.trim() }),
         ...(formData.service.trim() && { service: formData.service.trim() }),
+        source: "oogtech",
       };
 
       console.log("Investment form sending:", formData);
@@ -689,10 +690,12 @@ const InvestmentLicense: React.FC = () => {
               >
                 {/* Background Image */}
                 <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
-                  <img
+                  <Image
                     src={feature.image}
                     alt={feature.title}
-                    className="w-full h-full object-cover opacity-10 group-hover:opacity-25 transition-opacity duration-700"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                    className="object-cover opacity-10 group-hover:opacity-25 transition-opacity duration-700"
                   />
                 </div>
 
@@ -734,10 +737,12 @@ const InvestmentLicense: React.FC = () => {
               >
                 {/* Background Image */}
                 <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
-                  <img
+                  <Image
                     src={benefit.image}
                     alt={benefit.title}
-                    className="w-full h-full object-cover opacity-5 group-hover:opacity-15 transition-opacity duration-700"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover opacity-5 group-hover:opacity-15 transition-opacity duration-700"
                   />
                 </div>
 
@@ -822,10 +827,12 @@ const InvestmentLicense: React.FC = () => {
               >
                 {/* Background Image */}
                 <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
-                  <img
+                  <Image
                     src={step.image}
                     alt={step.title}
-                    className="w-full h-full object-cover opacity-5 group-hover:opacity-15 transition-opacity duration-700"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover opacity-5 group-hover:opacity-15 transition-opacity duration-700"
                   />
                 </div>
 
@@ -1015,10 +1022,12 @@ const InvestmentLicense: React.FC = () => {
               >
                 {/* Background Image */}
                 <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
-                  <img
+                  <Image
                     src={testimonial.image}
                     alt={testimonial.business}
-                    className="w-full h-full object-cover opacity-5 group-hover:opacity-15 transition-opacity duration-700"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover opacity-5 group-hover:opacity-15 transition-opacity duration-700"
                   />
                 </div>
 

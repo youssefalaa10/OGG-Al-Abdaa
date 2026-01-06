@@ -10,16 +10,11 @@ import {
   Linkedin,
   Twitter,
   Instagram,
-  ArrowUp,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import Image from "next/image";
 import Link from "next/link";
 const Footer: React.FC = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const quickLinks = [
     { name: "الرئيسية", href: "/" },
     { name: "خدماتنا", href: "/services" },

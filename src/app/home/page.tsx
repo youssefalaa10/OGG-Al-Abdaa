@@ -2,6 +2,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { useInView } from "react-intersection-observer";
 import {
   ArrowLeft,
@@ -16,11 +17,9 @@ import {
   Shield,
   CheckCircle,
   Zap,
-  Globe,
   Target,
   Lightbulb,
   Heart,
-  ArrowRight,
   Quote,
   BrainCircuit,
 } from "lucide-react";
@@ -172,10 +171,12 @@ const Home: React.FC = () => {
         {/* Background with Clip Path */}
         <div className="absolute inset-0">
           <div className="relative w-full h-full">
-            <img
+            <Image
               src="https://images.pexels.com/photos/8849295/pexels-photo-8849295.jpeg?auto=compress&cs=tinysrgb&w=1920"
               alt="Technology in Saudi Arabia"
-              className="w-full h-full object-cover"
+              fill
+              sizes="100vw"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-primary-900/95 via-primary-800/85 to-secondary-900/90"></div>
           </div>
@@ -318,15 +319,17 @@ const Home: React.FC = () => {
             >
               <div className="relative">
                 <div
-                  className="w-full h-80 lg:h-96 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm rounded-3xl overflow-hidden border border-white/20"
+                  className="relative w-full h-80 lg:h-96 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm rounded-3xl overflow-hidden border border-white/20"
                   style={{
                     clipPath: "polygon(0 0, 100% 0, 85% 100%, 0 85%)",
                   }}
                 >
-                  <img
+                  <Image
                     src="https://images.pexels.com/photos/4050302/pexels-photo-4050302.jpeg?auto=compress&cs=tinysrgb&w=800"
                     alt="Saudi Technology Innovation"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary-900/50 to-transparent"></div>
                 </div>
@@ -448,10 +451,12 @@ const Home: React.FC = () => {
                       clipPath: "polygon(0 0, 100% 0, 100% 75%, 0 100%)",
                     }}
                   >
-                    <img
+                    <Image
                       src={service.image}
                       alt={service.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                     <div className="absolute top-3 sm:top-4 right-3 sm:right-4">

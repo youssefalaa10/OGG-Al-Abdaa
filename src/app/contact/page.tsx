@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import Image from "next/image";
 import {
   Mail,
   Phone,
@@ -117,6 +118,7 @@ const Contact: React.FC = () => {
         message: formData.message.trim(),
         ...(formData.phone.trim() && { phone: formData.phone.trim() }),
         ...(formData.service.trim() && { service: formData.service.trim() }),
+        source: "oogtech",
       };
 
       console.log("Sending data:", requestData);
@@ -137,7 +139,7 @@ const Contact: React.FC = () => {
       setIsSubmitted(true);
       setFormData({ name: "", email: "", phone: "", service: "", message: "" });
       setTimeout(() => setIsSubmitted(false), 3000);
-    } catch (error) {
+    } catch {
       setServerError("تعذر الاتصال بالخادم. تحقق من اتصالك.");
     } finally {
       setIsSubmitting(false);
@@ -203,10 +205,12 @@ const Contact: React.FC = () => {
       {/* Hero Section */}
       <section className="relative section-padding bg-gradient-to-br from-primary-50 via-white to-secondary-50 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
-          <img
+          <Image
             src="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1920"
             alt="Contact Background"
-            className="w-full h-full object-cover"
+            fill
+            sizes="100vw"
+            className="object-cover"
           />
         </div>
 

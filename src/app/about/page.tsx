@@ -2,6 +2,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Target,
@@ -15,8 +16,6 @@ import {
   Zap,
   CheckCircle,
   Calendar,
-  MapPin,
-  Trophy,
 } from "lucide-react";
 
 const About: React.FC = () => {
@@ -99,10 +98,12 @@ const About: React.FC = () => {
       {/* Hero Section */}
       <section className="relative section-padding bg-gradient-to-br from-primary-50 via-white to-secondary-50 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
-          <img
+          <Image
             src="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1920"
             alt="About Background"
-            className="w-full h-full object-cover"
+            fill
+            sizes="100vw"
+            className="object-cover"
           />
         </div>
 
@@ -147,9 +148,11 @@ const About: React.FC = () => {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="relative"
             >
-              <img
+              <Image
                 src="https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=800"
                 alt="Team Working"
+                width={800}
+                height={600}
                 className="w-full h-96 object-cover rounded-3xl shadow-2xl"
               />
               <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-2xl flex items-center justify-center shadow-lg">
@@ -364,16 +367,16 @@ const About: React.FC = () => {
               النمو والازدهار
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                             <Link
-                 href="/contact"
-                 className="btn-secondary bg-white text-primary-600 hover:bg-gray-100"
-               >
-                 ابدأ مشروعك معنا
-               </Link>
-               <Link
-                 href="/portfolio"
-                 className="px-8 py-3 border-2 border-white/30 rounded-xl hover:bg-white/10 transition-all duration-300"
-               >
+              <Link
+                href="/contact"
+                className="btn-secondary bg-white text-primary-600 hover:bg-gray-100"
+              >
+                ابدأ مشروعك معنا
+              </Link>
+              <Link
+                href="/portfolio"
+                className="px-8 py-3 border-2 border-white/30 rounded-xl hover:bg-white/10 transition-all duration-300"
+              >
                 شاهد أعمالنا
               </Link>
             </div>
