@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import Image from "next/image";
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import {
   Mail,
   Phone,
@@ -29,6 +30,8 @@ interface FormData {
 }
 
 const Contact: React.FC = () => {
+  const { executeRecaptcha } = useGoogleReCaptcha();
+
   // For scroll animations
   const [ref, inView] = useInView({
     triggerOnce: true,
@@ -110,8 +113,17 @@ const Contact: React.FC = () => {
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
+    // Check if reCAPTCHA is available
+    if (!executeRecaptcha) {
+      setServerError("reCAPTCHA غير جاهز. يرجى تحديث الصفحة والمحاولة مرة أخرى.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
+      // Execute reCAPTCHA
+      const recaptchaToken = await executeRecaptcha("contact_form");
+
       const requestData = {
         name: formData.name.trim(),
         email: formData.email.trim(),
@@ -119,9 +131,10 @@ const Contact: React.FC = () => {
         ...(formData.phone.trim() && { phone: formData.phone.trim() }),
         ...(formData.service.trim() && { service: formData.service.trim() }),
         source: "oogtech",
+        recaptchaToken,
       };
 
-      console.log("Sending data:", requestData);
+      console.log("Sending data:", { ...requestData, recaptchaToken: "[PRESENT]" });
 
       const response = await fetch("/api/contactus", {
         method: "POST",
@@ -131,7 +144,15 @@ const Contact: React.FC = () => {
 
       if (!response.ok) {
         const data = await response.json().catch(() => null);
-        const msg = data?.error || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+        let msg = data?.error || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+        
+        // Handle specific error cases
+        if (response.status === 429) {
+          msg = "تم إرسال طلبات كثيرة. يرجى المحاولة لاحقاً.";
+        } else if (response.status === 400 && msg.includes("Security verification")) {
+          msg = "فشل التحقق الأمني. يرجى المحاولة مرة أخرى.";
+        }
+        
         setServerError(msg);
         return;
       }
@@ -139,7 +160,8 @@ const Contact: React.FC = () => {
       setIsSubmitted(true);
       setFormData({ name: "", email: "", phone: "", service: "", message: "" });
       setTimeout(() => setIsSubmitted(false), 3000);
-    } catch {
+    } catch (error) {
+      console.error("Contact form error:", error);
       setServerError("تعذر الاتصال بالخادم. تحقق من اتصالك.");
     } finally {
       setIsSubmitting(false);

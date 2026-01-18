@@ -5,6 +5,7 @@ import { useInView } from "react-intersection-observer";
 import Image from "next/image";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import "react-toastify/dist/ReactToastify.css";
 import {
   CheckCircle,
@@ -34,6 +35,8 @@ import {
 } from "lucide-react";
 
 const InvestmentLicense: React.FC = () => {
+  const { executeRecaptcha } = useGoogleReCaptcha();
+
   const [heroRef, heroInView] = useInView({
     triggerOnce: true,
     threshold: 0.1,
@@ -129,8 +132,18 @@ const InvestmentLicense: React.FC = () => {
     e.preventDefault();
     setSuccess(false);
     if (!validate()) return;
+
+    // Check if reCAPTCHA is available
+    if (!executeRecaptcha) {
+      toast.error("reCAPTCHA غير جاهز. يرجى تحديث الصفحة والمحاولة مرة أخرى.");
+      return;
+    }
+
     setLoading(true);
     try {
+      // Execute reCAPTCHA
+      const recaptchaToken = await executeRecaptcha("investment_form");
+
       const requestData = {
         name: formData.name.trim(),
         email: formData.email.trim(),
@@ -138,9 +151,10 @@ const InvestmentLicense: React.FC = () => {
         ...(formData.phone.trim() && { phone: formData.phone.trim() }),
         ...(formData.service.trim() && { service: formData.service.trim() }),
         source: "oogtech",
+        recaptchaToken,
       };
 
-      console.log("Investment form sending:", formData);
+      console.log("Investment form sending:", { ...requestData, recaptchaToken: "[PRESENT]" });
 
       await axios.post("/api/contactus", requestData, {
         headers: {
@@ -158,10 +172,19 @@ const InvestmentLicense: React.FC = () => {
       setSuccess(true);
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        const status = error.response?.status;
         const errorMessage =
           error.response?.data?.error ||
           "حدث خطأ أثناء إرسال الطلب. حاول مرة أخرى.";
-        toast.error(errorMessage);
+
+        // Handle specific error cases
+        if (status === 429) {
+          toast.error("تم إرسال طلبات كثيرة. يرجى المحاولة لاحقاً.");
+        } else if (status === 400 && errorMessage.includes("Security verification")) {
+          toast.error("فشل التحقق الأمني. يرجى المحاولة مرة أخرى.");
+        } else {
+          toast.error(errorMessage);
+        }
       } else {
         toast.error("حدث خطأ غير متوقع. حاول مرة أخرى.");
       }

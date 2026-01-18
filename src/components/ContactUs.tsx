@@ -4,9 +4,12 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import { FaCheckCircle } from "react-icons/fa"; // success icon
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import "react-toastify/dist/ReactToastify.css";
 
 const ContactUs = () => {
+  const { executeRecaptcha } = useGoogleReCaptcha();
+
   // Form state
   const [formData, setFormData] = useState({
     name: "",
@@ -86,25 +89,34 @@ const ContactUs = () => {
 
     if (!validate()) return;
 
+    // Check if reCAPTCHA is available
+    if (!executeRecaptcha) {
+      toast.error("reCAPTCHA is not loaded. Please refresh the page and try again.");
+      return;
+    }
+
     setLoading(true);
 
     try {
+      // Execute reCAPTCHA
+      const recaptchaToken = await executeRecaptcha("contact_form");
+
       const requestData = {
         name: formData.name.trim(),
         email: formData.email.trim(),
         message: formData.message.trim(),
         ...(formData.service.trim() && { service: formData.service.trim() }),
         source: "oogtech",
+        recaptchaToken,
       };
 
-      console.log("ContactUs component sending:", requestData);
+      console.log("ContactUs component sending:", { ...requestData, recaptchaToken: "[PRESENT]" });
 
-      // Adjust the URL if needed (relative vs. absolute).
-      await axios.post("/api/contactus", {
+      // Fixed axios.post - data goes in second parameter, config in third
+      await axios.post("/api/contactus", requestData, {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(requestData),
       });
 
       toast.success("Your message has been sent successfully!");
@@ -113,10 +125,17 @@ const ContactUs = () => {
     } catch (error) {
       console.error("ContactUs error:", error);
       if (axios.isAxiosError(error)) {
-        const errorMessage =
-          error.response?.data?.error ||
-          `Error sending message. Status: ${error.response?.status}`;
-        toast.error(errorMessage);
+        const status = error.response?.status;
+        const errorMessage = error.response?.data?.error || `Error sending message. Status: ${status}`;
+
+        // Handle specific error cases
+        if (status === 429) {
+          toast.error("Too many requests. Please try again later.");
+        } else if (status === 400 && errorMessage.includes("Security verification")) {
+          toast.error("Security verification failed. Please try again.");
+        } else {
+          toast.error(errorMessage);
+        }
       } else {
         toast.error("An unexpected error occurred. Please try again.");
       }

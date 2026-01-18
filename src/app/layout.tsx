@@ -3,6 +3,7 @@ import { Cairo } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import RecaptchaProvider from "@/components/RecaptchaProvider";
 
 const cairo = Cairo({
   subsets: ["arabic"],
@@ -32,11 +33,13 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={cairo.variable}>
       <body className="font-cairo antialiased">
-        <div className="min-h-screen bg-white">
-          <Header />
-          <main>{children}</main>
-          <Footer />
-        </div>
+        <RecaptchaProvider>
+          <div className="min-h-screen bg-white">
+            <Header />
+            <main>{children}</main>
+            <Footer />
+          </div>
+        </RecaptchaProvider>
       </body>
     </html>
   );
