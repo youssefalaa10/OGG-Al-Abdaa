@@ -131,6 +131,12 @@ const InvestmentLicense: React.FC = () => {
     if (!validate()) return;
     setLoading(true);
     try {
+      // 1️⃣ Get reCAPTCHA token
+      const token = await (window as any).grecaptcha.execute(
+        process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!,
+        { action: "contact" }
+      );
+
       const requestData = {
         name: formData.name.trim(),
         email: formData.email.trim(),
@@ -138,6 +144,7 @@ const InvestmentLicense: React.FC = () => {
         ...(formData.phone.trim() && { phone: formData.phone.trim() }),
         ...(formData.service.trim() && { service: formData.service.trim() }),
         source: "oogtech",
+        recaptchaToken: token,
       };
 
       console.log("Investment form sending:", formData);

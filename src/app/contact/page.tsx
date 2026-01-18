@@ -102,49 +102,59 @@ const Contact: React.FC = () => {
   // --------------------
   // Form submit handler
   // --------------------
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setServerError(null);
+ const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setServerError(null);
 
-    const validationErrors = validate(formData);
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+  const validationErrors = validate(formData);
+  setErrors(validationErrors);
+  if (Object.keys(validationErrors).length > 0) return;
 
-    setIsSubmitting(true);
-    try {
-      const requestData = {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        message: formData.message.trim(),
-        ...(formData.phone.trim() && { phone: formData.phone.trim() }),
-        ...(formData.service.trim() && { service: formData.service.trim() }),
-        source: "oogtech",
-      };
+  setIsSubmitting(true);
+  try {
+    // 1️⃣ جلب token من reCAPTCHA
+    const token = await (window as any).grecaptcha.execute(
+      process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!,
+      { action: "contact" }
+    );
 
-      console.log("Sending data:", requestData);
+    // 2️⃣ تجهيز بيانات الطلب مع token
+    const requestData = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      message: formData.message.trim(),
+      ...(formData.phone.trim() && { phone: formData.phone.trim() }),
+      ...(formData.service.trim() && { service: formData.service.trim() }),
+      source: "oogtech",
+      recaptchaToken: token, // <-- مهم
+    };
 
-      const response = await fetch("/api/contactus", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestData),
-      });
+    console.log("Sending data:", requestData);
 
-      if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        const msg = data?.error || "حدث خطأ غير متوقع. حاول مرة أخرى.";
-        setServerError(msg);
-        return;
-      }
+    const response = await fetch("/api/contactus", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(requestData),
+    });
 
-      setIsSubmitted(true);
-      setFormData({ name: "", email: "", phone: "", service: "", message: "" });
-      setTimeout(() => setIsSubmitted(false), 3000);
-    } catch {
-      setServerError("تعذر الاتصال بالخادم. تحقق من اتصالك.");
-    } finally {
-      setIsSubmitting(false);
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      const msg = data?.error || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+      setServerError(msg);
+      return;
     }
-  };
+
+    setIsSubmitted(true);
+    setFormData({ name: "", email: "", phone: "", service: "", message: "" });
+    setTimeout(() => setIsSubmitted(false), 3000);
+  } catch (err) {
+    console.error("Error submitting form:", err);
+    setServerError("تعذر الاتصال بالخادم. تحقق من اتصالك.");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   // --------------------
   // Static content

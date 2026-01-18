@@ -78,52 +78,53 @@ const ContactUs = () => {
   };
 
   // Handle form submission
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!validate()) return;
 
-    // Clear success icon before each submit
-    setSuccess(false);
+  setLoading(true);
+  setSuccess(false);
 
-    if (!validate()) return;
+  try {
+    // 1️⃣ الحصول على token من reCAPTCHA
+    const token = await (window as any).grecaptcha.execute(
+      process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!,
+      { action: "contact" }
+    );
 
-    setLoading(true);
+    // 2️⃣ تجهيز البيانات مع token
+    const requestData = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      message: formData.message.trim(),
+      ...(formData.service.trim() && { service: formData.service.trim() }),
+      source: "oogtech",
+      recaptchaToken: token, // <--- هنا
+    };
 
-    try {
-      const requestData = {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        message: formData.message.trim(),
-        ...(formData.service.trim() && { service: formData.service.trim() }),
-        source: "oogtech",
-      };
+    // 3️⃣ إرسال البيانات
+    await axios.post("/api/contactus", requestData, {
+      headers: { "Content-Type": "application/json" },
+    });
 
-      console.log("ContactUs component sending:", requestData);
-
-      // Adjust the URL if needed (relative vs. absolute).
-      await axios.post("/api/contactus", {
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestData),
-      });
-
-      toast.success("Your message has been sent successfully!");
-      setFormData({ name: "", email: "", service: "", message: "" });
-      setSuccess(true);
-    } catch (error) {
-      console.error("ContactUs error:", error);
-      if (axios.isAxiosError(error)) {
-        const errorMessage =
-          error.response?.data?.error ||
-          `Error sending message. Status: ${error.response?.status}`;
-        toast.error(errorMessage);
-      } else {
-        toast.error("An unexpected error occurred. Please try again.");
-      }
-    } finally {
-      setLoading(false);
+    toast.success("Your message has been sent successfully!");
+    setFormData({ name: "", email: "", service: "", message: "" });
+    setSuccess(true);
+  } catch (error) {
+    console.error("ContactUs error:", error);
+    if (axios.isAxiosError(error)) {
+      const errorMessage =
+        error.response?.data?.error ||
+        `Error sending message. Status: ${error.response?.status}`;
+      toast.error(errorMessage);
+    } else {
+      toast.error("An unexpected error occurred. Please try again.");
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <section
