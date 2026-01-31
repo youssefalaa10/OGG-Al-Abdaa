@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { usePathname } from "next/navigation";
 
 interface ScrollToTopProps {
   /**
@@ -43,7 +43,7 @@ const ScrollToTop: React.FC<ScrollToTopProps> = ({
   target = null,
   disableScrollRestoration = true,
 }) => {
-  const { pathname } = useLocation();
+  const pathname = usePathname();
 
   useEffect(() => {
     // Disable browser scroll restoration on mount

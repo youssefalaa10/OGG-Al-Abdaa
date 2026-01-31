@@ -74,7 +74,7 @@ const Footer: React.FC = () => {
             >
               <div className="mb-6">
                 <Image
-                  src="/OGG-LOGO.png"
+                  src="/ogg-logo.png"
                   alt="OGG Logo"
                   width={180}
                   height={64}

@@ -23,7 +23,6 @@ interface ContactFormRequest {
   phone?: string;
   service?: string;
   message: string;
-  source?: string;
   recaptchaToken: string;
 }
 
@@ -109,7 +108,7 @@ export async function POST(request: NextRequest) {
     const body: ContactFormRequest = await request.json();
     console.log("Received data:", { ...body, recaptchaToken: body.recaptchaToken ? "[PRESENT]" : "[MISSING]" });
 
-    const { name, email, phone, service, message, source, recaptchaToken } = body;
+    const { name, email, phone, service, message, recaptchaToken } = body;
 
     // ------------------
     // reCAPTCHA Verification
@@ -191,77 +190,36 @@ export async function POST(request: NextRequest) {
     const processedMessage = sanitizedMessage;
 
     // ------------------
-    // Select Template
+    // Email Template
     // ------------------
-    let htmlContent = "";
-    let mailFrom = "";
-    let mailSubject = "";
-    let signature = "";
+    const mailFrom = "OGG Team <info@oogtech.com.sa>";
+    const mailSubject = "رسالة جديدة من موقع أوج الإبداع";
+    const signature = "فريق أوج الإبداع لتقنية المعلومات";
 
-    if (source === "oogtech") {
-      mailFrom = "OGG Team <noreply@oogtech.com.sa>";
-      mailSubject = "رسالة جديدة من موقع أوج الإبداع";
-      signature = "فريق أوج الإبداع لتقنية المعلومات";
-
-      htmlContent = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
-          <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-            <h1 style="color: #333; text-align: center; margin-bottom: 30px;">رسالة جديدة من موقع أوج الإبداع</h1>
-            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-              <p><strong>الاسم:</strong> ${processedName}</p>
-              <p><strong>البريد الإلكتروني:</strong> ${processedEmail}</p>
-              ${sanitizedPhone ? `<p><strong>رقم الهاتف:</strong> ${sanitizedPhone}</p>` : ""}
-              ${
-                sanitizedService
-                  ? `<p><strong>الخدمة المطلوبة:</strong> ${sanitizedService}</p>`
-                  : ""
-              }
-            </div>
-            <div style="background-color: #e9ecef; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-              <h3>الرسالة:</h3>
-              <p style="white-space: pre-wrap;">${processedMessage}</p>
-            </div>
-            <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
-              <p style="color: #6c757d; margin: 0;">مع تحيات،<br/>${signature}</p>
-            </div>
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
+        <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+          <h1 style="color: #333; text-align: center; margin-bottom: 30px;">رسالة جديدة من موقع أوج الإبداع</h1>
+          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <p><strong>الاسم:</strong> ${processedName}</p>
+            <p><strong>البريد الإلكتروني:</strong> ${processedEmail}</p>
+            ${sanitizedPhone ? `<p><strong>رقم الهاتف:</strong> ${sanitizedPhone}</p>` : ""}
+            ${
+              sanitizedService
+                ? `<p><strong>الخدمة المطلوبة:</strong> ${sanitizedService}</p>`
+                : ""
+            }
+          </div>
+          <div style="background-color: #e9ecef; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h3>الرسالة:</h3>
+            <p style="white-space: pre-wrap;">${processedMessage}</p>
+          </div>
+          <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+            <p style="color: #6c757d; margin: 0;">مع تحيات،<br/>${signature}</p>
           </div>
         </div>
-      `;
-    } else if (source === "rawaed") {
-      mailFrom = "Rawaed Team <noreply@rwdalhulu.com>";
-      mailSubject = "رسالة جديدة من موقع روائد الحلول";
-      signature = "فريق روائد الحلول";
-
-      htmlContent = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
-          <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-            <h1 style="color: #333; text-align: center; margin-bottom: 30px;">رسالة جديدة من موقع روائد الحلول</h1>
-            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-              <p><strong>الاسم:</strong> ${processedName}</p>
-              <p><strong>البريد الإلكتروني:</strong> ${processedEmail}</p>
-              ${sanitizedPhone ? `<p><strong>رقم الهاتف:</strong> ${sanitizedPhone}</p>` : ""}
-              ${
-                sanitizedService
-                  ? `<p><strong>الخدمة المطلوبة:</strong> ${sanitizedService}</p>`
-                  : ""
-              }
-            </div>
-            <div style="background-color: #e9ecef; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-              <h3>الرسالة:</h3>
-              <p style="white-space: pre-wrap;">${processedMessage}</p>
-            </div>
-            <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
-              <p style="color: #6c757d; margin: 0;">مع تحيات،<br/>${signature}</p>
-            </div>
-          </div>
-        </div>
-      `;
-    } else {
-      return NextResponse.json(
-        { error: "Unknown source. Please specify oogtech or rawaed." },
-        { status: 400, headers: corsHeaders }
-      );
-    }
+      </div>
+    `;
 
     // Configure transporter
     const transporter = nodemailer.createTransport({

@@ -86,7 +86,7 @@ const Header: React.FC = () => {
                 className="flex items-center space-x-3 space-x-reverse"
               >
                 <Image
-                  src="/OGG-LOGO.png"
+                  src="/ogg-logo.png"
                   alt="OGG Logo"
                   width={98}
                   height={80}
@@ -178,7 +178,7 @@ const Header: React.FC = () => {
               <div className="flex items-center justify-between p-4 border-b border-gray-200">
                 <div className="flex items-center space-x-2 space-x-reverse">
                   <Image
-                    src="/OGG-LOGO.png"
+                    src="/ogg-logo.png"
                     alt="OGG Logo"
                     width={32}
                     height={32}

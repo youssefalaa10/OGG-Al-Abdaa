@@ -31,7 +31,7 @@ const Portfolio: React.FC = () => {
       description:
         "نحن شركة متخصصة في تمكين الشركات في كل مرحلة من مراحل نموها وتطويرها، مع تركيز استراتيجي على تطوير الأعمال والحلول التقنية والمالية",
       category: "Bussiness",
-      image: "/Rawaed.png",
+      image: "/rawaed.png",
       technologies: [
         "Business Consulting",
         "Tech Solutions",
